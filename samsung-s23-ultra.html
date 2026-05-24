@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Samsung Galaxy S23 Ultra</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,200;0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#1a1f15;
+  --bg2:#161b12;
+  --bg3:#12160f;
+  --accent:#c8d4a0;
+  --accent2:#8fa060;
+  --text:#ffffff;
+  --text2:rgba(255,255,255,0.55);
+  --text3:rgba(255,255,255,0.35);
+  --glow:rgba(180,200,100,0.15);
+  --font:'Syne',sans-serif;
+  --body:'DM Sans',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--body);
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* CURSOR */
+#cur{position:fixed;width:8px;height:8px;background:#fff;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .15s,width .3s,height .3s,background .3s;mix-blend-mode:difference}
+#cur-o{position:fixed;width:36px;height:36px;border:1px solid rgba(255,255,255,0.3);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform .2s cubic-bezier(.25,.46,.45,.94),width .3s,height .3s}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:22px 48px;
+  background:rgba(26,31,21,0.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.nav-logo{font-family:var(--font);font-size:1.15rem;font-weight:700;letter-spacing:.04em;color:#fff}
+.nav-links{display:flex;gap:40px;list-style:none}
+.nav-links a{font-family:var(--body);font-size:.85rem;color:var(--text2);text-decoration:none;letter-spacing:.02em;transition:color .25s;cursor:none}
+.nav-links a:hover,.nav-links a.active{color:#fff}
+.btn-preorder{
+  font-family:var(--body);font-size:.8rem;letter-spacing:.04em;
+  padding:10px 24px;border-radius:40px;
+  background:var(--accent2);color:#fff;border:none;cursor:none;
+  transition:background .3s,box-shadow .3s;
+}
+.btn-preorder:hover{background:#a8b870;box-shadow:0 0 30px rgba(168,184,112,0.3)}
+
+/* SIDEBAR SCROLL */
+.scroll-indicator{
+  position:fixed;right:28px;top:50%;transform:translateY(-50%);
+  z-index:100;display:flex;flex-direction:column;align-items:center;gap:8px;
+}
+.scroll-indicator span{
+  font-family:var(--font);font-size:.6rem;letter-spacing:.2em;
+  color:var(--text3);writing-mode:vertical-rl;text-transform:uppercase;
+  transform:rotate(180deg);
+}
+.scroll-line{width:1px;height:60px;background:linear-gradient(to bottom,transparent,rgba(255,255,255,0.3))}
+
+/* SECTION NAV (right) */
+.section-nav{
+  position:fixed;right:48px;top:50%;transform:translateY(-50%);
+  z-index:100;display:flex;flex-direction:column;gap:20px;
+  opacity:0;transition:opacity .5s;
+}
+.section-nav.visible{opacity:1}
+.snav-item{
+  display:flex;align-items:center;gap:12px;cursor:none;
+  font-family:var(--body);font-size:.75rem;color:var(--text3);
+  transition:color .3s;justify-content:flex-end;
+}
+.snav-item:hover,.snav-item.active{color:var(--text)}
+.snav-num{font-family:var(--font);font-size:.7rem;letter-spacing:.05em}
+.snav-line{width:30px;height:1px;background:rgba(255,255,255,0.15);transition:width .3s,background .3s}
+.snav-item.active .snav-line{width:50px;background:rgba(255,255,255,0.6)}
+
+/* ═══════ HERO ═══════ */
+#hero{
+  height:100vh;position:relative;overflow:hidden;
+  display:grid;grid-template-columns:1fr 1fr;align-items:center;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 80% at 70% 50%, rgba(100,120,60,0.12) 0%, transparent 60%),
+             radial-gradient(ellipse 40% 60% at 65% 60%, rgba(200,220,100,0.06) 0%, transparent 50%);
+}
+/* floating rocks bg effect */
+.hero-rocks{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.rock{position:absolute;border-radius:40%;background:linear-gradient(135deg,#2a2e22,#1a1e14);
+  box-shadow:inset 0 2px 4px rgba(255,255,255,0.05),0 4px 20px rgba(0,0,0,0.5)}
+
+.hero-left{padding:0 0 0 80px;z-index:2;position:relative}
+.hero-eyebrow{font-family:var(--body);font-size:.8rem;color:var(--accent);letter-spacing:.05em;margin-bottom:20px;opacity:0;transform:translateY(20px)}
+.hero-h1{
+  font-family:var(--font);font-size:clamp(2.8rem,5vw,4.2rem);
+  font-weight:800;line-height:1.05;margin-bottom:24px;
+  opacity:0;transform:translateY(30px);
+}
+.hero-p{
+  font-family:var(--body);font-size:.95rem;font-weight:300;
+  color:var(--text2);line-height:1.75;max-width:340px;
+  margin-bottom:40px;opacity:0;transform:translateY(20px);
+}
+.hero-ctas{display:flex;align-items:center;gap:24px;margin-bottom:48px;opacity:0;transform:translateY(20px)}
+.btn-explore{
+  font-family:var(--body);font-size:.85rem;
+  padding:13px 32px;border-radius:40px;
+  background:var(--accent2);color:#fff;border:none;cursor:none;
+  transition:all .3s;
+}
+.btn-explore:hover{background:#a8b870;box-shadow:0 0 30px rgba(168,184,112,0.4);transform:translateY(-1px)}
+.btn-watch{
+  display:flex;align-items:center;gap:10px;
+  font-family:var(--body);font-size:.85rem;color:var(--text2);
+  background:none;border:none;cursor:none;transition:color .3s;
+}
+.btn-watch:hover{color:#fff}
+.watch-icon{
+  width:36px;height:36px;border-radius:50%;
+  border:1px solid rgba(255,255,255,0.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.6rem;transition:border-color .3s;
+}
+.btn-watch:hover .watch-icon{border-color:rgba(255,255,255,0.5)}
+
+.hero-social{display:flex;align-items:center;gap:12px;opacity:0}
+.user-avatars{display:flex}
+.avatar{
+  width:30px;height:30px;border-radius:50%;border:2px solid var(--bg);
+  background:linear-gradient(135deg,#5a6a4a,#3a4a2a);
+  margin-left:-8px;font-size:.6rem;display:flex;align-items:center;justify-content:center;
+}
+.avatar:first-child{margin-left:0}
+.hero-social span{font-family:var(--body);font-size:.8rem;color:var(--text2)}
+
+/* PHONE 3D area */
+.hero-right{
+  position:relative;z-index:2;height:100vh;
+  display:flex;align-items:center;justify-content:center;
+}
+#phone-canvas{position:absolute;inset:0;pointer-events:none}
+
+.view-360{
+  position:absolute;bottom:120px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,0.07);backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,0.1);border-radius:40px;
+  padding:10px 20px;cursor:none;transition:all .3s;
+  opacity:0;
+}
+.view-360:hover{background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.2)}
+.view-360-icon{
+  width:20px;height:20px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,0.4);
+  position:relative;display:flex;align-items:center;justify-content:center;
+}
+.view-360-icon::before{
+  content:'';width:8px;height:8px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,0.6);
+  border-top-color:transparent;
+  animation:spin360 2s linear infinite;
+}
+@keyframes spin360{to{transform:rotate(360deg)}}
+.view-360 span{font-family:var(--body);font-size:.75rem;color:rgba(255,255,255,0.7);letter-spacing:.05em}
+
+/* ═══════ SECTION BASE ═══════ */
+section{position:relative;overflow:hidden}
+.s-inner{max-width:1400px;margin:0 auto;padding:120px 80px;position:relative;z-index:2}
+.s-label{font-family:var(--body);font-size:.75rem;color:var(--accent);letter-spacing:.06em;margin-bottom:20px;opacity:0;transform:translateY(16px)}
+.s-h2{font-family:var(--font);font-size:clamp(2rem,4vw,3.5rem);font-weight:800;line-height:1.05;margin-bottom:24px;opacity:0;transform:translateY(24px)}
+.s-p{font-family:var(--body);font-size:.9rem;font-weight:300;color:var(--text2);line-height:1.8;max-width:380px;opacity:0;transform:translateY(16px)}
+.learn-more{
+  display:inline-flex;align-items:center;gap:8px;margin-top:28px;
+  font-family:var(--body);font-size:.85rem;color:var(--text2);
+  cursor:none;transition:color .3s;text-decoration:none;
+  opacity:0;transform:translateY(16px);
+}
+.learn-more:hover{color:#fff}
+.lm-icon{
+  width:26px;height:26px;border-radius:50%;
+  border:1px solid rgba(255,255,255,0.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.65rem;transition:all .3s;
+}
+.learn-more:hover .lm-icon{border-color:rgba(255,255,255,0.5);transform:translateX(3px)}
+
+/* ═══════ DESIGN SECTION ═══════ */
+#design{background:var(--bg2);border-top:1px solid rgba(255,255,255,0.05)}
+.design-layout{
+  display:grid;grid-template-columns:1fr 1.4fr 0.5fr;
+  gap:0;align-items:center;min-height:500px;
+}
+.design-text{padding-right:60px}
+.design-phone{
+  position:relative;height:520px;
+  display:flex;align-items:center;justify-content:center;
+  overflow:visible;
+}
+#design-canvas{position:absolute;inset:0;pointer-events:none}
+.design-nav{display:flex;flex-direction:column;gap:16px;padding-left:60px;border-left:1px solid rgba(255,255,255,0.07)}
+.dnav-item{
+  display:flex;align-items:center;gap:16px;
+  font-family:var(--body);font-size:.82rem;color:var(--text3);
+  cursor:none;transition:color .3s;padding:4px 0;
+}
+.dnav-item.active,.dnav-item:hover{color:#fff}
+.dnav-num{font-family:var(--font);font-size:.7rem;color:inherit;letter-spacing:.05em}
+.dnav-line{flex:1;height:1px;background:rgba(255,255,255,0.08);transition:background .3s}
+.dnav-item.active .dnav-line{background:rgba(255,255,255,0.4)}
+
+/* ═══════ CAMERA SECTION ═══════ */
+#camera-sec{background:var(--bg3);border-top:1px solid rgba(255,255,255,0.05)}
+.camera-layout{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:80px;align-items:center;
+}
+.camera-screen{
+  position:relative;border-radius:16px;overflow:hidden;
+  background:#0a0a14;border:1px solid rgba(255,255,255,0.08);
+  aspect-ratio:16/10;
+}
+.cam-ui{padding:0;position:relative}
+.cam-top{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.05);
+}
+.cam-icon{width:18px;height:18px;opacity:.6;font-size:.9rem}
+.cam-right-icons{display:flex;gap:14px;align-items:center}
+.cam-zoom-tabs{display:flex;gap:8px;flex-direction:column;padding:16px 12px}
+.zoom-tab{
+  font-family:var(--body);font-size:.72rem;color:var(--text3);
+  letter-spacing:.02em;padding:4px 0;
+}
+.zoom-tab.active{color:#fff}
+.cam-preview{
+  position:absolute;top:52px;left:52px;right:0;bottom:0;
+  background:linear-gradient(180deg,#1a2040 0%,#0d1525 40%,#050a15 100%);
+  display:flex;align-items:flex-end;
+}
+.cam-mountains{
+  width:100%;height:60%;
+  background:linear-gradient(180deg,transparent 0%,#0d1a3a 40%,#152244 70%,#1a2a50 100%);
+  clip-path:polygon(0% 100%, 0% 60%, 8% 35%, 18% 50%, 28% 20%, 38% 40%, 48% 15%, 58% 35%, 68% 25%, 78% 45%, 88% 30%, 100% 50%, 100% 100%);
+}
+.cam-stars{position:absolute;top:0;left:52px;right:0;height:50%;overflow:hidden}
+
+.cam-bottom{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 20px;border-top:1px solid rgba(255,255,255,0.05);
+}
+.cam-shutter{
+  width:44px;height:44px;border-radius:50%;
+  border:2px solid rgba(255,255,255,0.6);
+  display:flex;align-items:center;justify-content:center;
+  cursor:none;
+}
+.cam-shutter::after{
+  content:'';width:32px;height:32px;border-radius:50%;
+  background:rgba(255,255,255,0.9);
+}
+.cam-flip,.cam-gallery{
+  width:36px;height:36px;border-radius:8px;
+  background:rgba(255,255,255,0.08);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.9rem;
+}
+.cam-ratio{font-family:var(--body);font-size:.7rem;color:var(--text2)}
+
+/* SPECS */
+.camera-specs{display:flex;flex-direction:column;gap:0}
+.spec-item{
+  padding:32px 0;border-bottom:1px solid rgba(255,255,255,0.06);
+  opacity:0;transform:translateX(-20px);
+}
+.spec-item:first-child{padding-top:0}
+.spec-item:last-child{border-bottom:none}
+.spec-big{font-family:var(--font);font-size:clamp(2rem,4vw,3.2rem);font-weight:800;line-height:1;color:#fff;margin-bottom:6px}
+.spec-sub{font-family:var(--body);font-size:.82rem;color:var(--text2);letter-spacing:.02em}
+
+/* ═══════ PERFORMANCE ═══════ */
+#perf{background:var(--bg2);border-top:1px solid rgba(255,255,255,0.05)}
+.perf-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1px;background:rgba(255,255,255,0.06);
+  margin-top:80px;
+}
+.perf-card{
+  background:var(--bg2);padding:52px 44px;
+  position:relative;overflow:hidden;
+  transition:background .4s;
+}
+.perf-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(200,212,160,0.3),transparent);
+  opacity:0;transition:opacity .4s;
+}
+.perf-card:hover{background:rgba(255,255,255,0.02)}
+.perf-card:hover::before{opacity:1}
+.pc-num{font-family:var(--font);font-size:clamp(2rem,3.5vw,3rem);font-weight:800;margin-bottom:10px}
+.pc-name{font-family:var(--body);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:20px}
+.pc-desc{font-family:var(--body);font-size:.85rem;font-weight:300;color:var(--text2);line-height:1.75}
+.pc-bar{width:100%;height:1px;background:rgba(255,255,255,0.08);margin-top:32px;position:relative;overflow:hidden}
+.pc-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));width:0;transition:width 1.5s cubic-bezier(.25,.46,.45,.94)}
+
+/* ═══════ S PEN ═══════ */
+#spen{background:var(--bg3);border-top:1px solid rgba(255,255,255,0.05)}
+.spen-layout{display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:center}
+.spen-visual{position:relative;height:480px;display:flex;align-items:center;justify-content:center}
+#spen-canvas{position:absolute;inset:0;pointer-events:none}
+
+/* ═══════ BATTERY ═══════ */
+#batt{background:var(--bg2);border-top:1px solid rgba(255,255,255,0.05)}
+.batt-layout{display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:center}
+.batt-vis{display:flex;flex-direction:column;align-items:center;gap:40px}
+.batt-ring{
+  width:280px;height:280px;position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.batt-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.batt-ring-track{fill:none;stroke:rgba(255,255,255,0.07);stroke-width:4}
+.batt-ring-fill{fill:none;stroke:var(--accent2);stroke-width:4;stroke-linecap:round;
+  stroke-dasharray:820;stroke-dashoffset:820;transition:stroke-dashoffset 2s cubic-bezier(.25,.46,.45,.94)}
+.batt-pct{font-family:var(--font);font-size:4rem;font-weight:800;line-height:1;text-align:center}
+.batt-label{font-family:var(--body);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}
+.batt-stats{display:grid;grid-template-columns:1fr 1fr;gap:24px;width:100%}
+.batt-stat{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);padding:20px;border-radius:4px}
+.batt-stat-num{font-family:var(--font);font-size:1.6rem;font-weight:700;margin-bottom:4px}
+.batt-stat-label{font-family:var(--body);font-size:.72rem;color:var(--text3);letter-spacing:.06em;text-transform:uppercase}
+
+/* ═══════ FOOTER ═══════ */
+footer{
+  background:var(--bg3);border-top:1px solid rgba(255,255,255,0.06);
+  padding:48px 80px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:relative;z-index:2;
+}
+.footer-logo{font-family:var(--font);font-size:1rem;font-weight:700;letter-spacing:.04em}
+.footer-copy{font-family:var(--body);font-size:.75rem;color:var(--text3)}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(30px)}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  #hero{grid-template-columns:1fr}
+  .hero-left{padding:100px 32px 0}
+  .hero-right{height:50vh}
+  .design-layout,.camera-layout,.spen-layout,.batt-layout{grid-template-columns:1fr}
+  .s-inner{padding:80px 32px}
+  .perf-grid{grid-template-columns:1fr}
+  nav{padding:18px 24px}
+  .section-nav,.nav-links{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-o"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">SAMSUNG</div>
+  <ul class="nav-links">
+    <li><a href="#hero" class="active">Home</a></li>
+    <li><a href="#design">Features</a></li>
+    <li><a href="#camera-sec">Gallery</a></li>
+    <li><a href="#perf">Specs</a></li>
+    <li><a href="#spen">Accessories</a></li>
+  </ul>
+  <button class="btn-preorder">Pre-order Now</button>
+</nav>
+
+<!-- SECTION NAV -->
+<div class="section-nav" id="secNav">
+  <div class="snav-item active" data-sec="design"><span class="snav-num">01.</span><span>Design</span><div class="snav-line"></div></div>
+  <div class="snav-item" data-sec="camera-sec"><span class="snav-num">02.</span><span>Camera</span><div class="snav-line"></div></div>
+  <div class="snav-item" data-sec="perf"><span class="snav-num">03.</span><span>Performance</span><div class="snav-line"></div></div>
+  <div class="snav-item" data-sec="spen"><span class="snav-num">04.</span><span>S Pen</span><div class="snav-line"></div></div>
+  <div class="snav-item" data-sec="batt"><span class="snav-num">05.</span><span>Battery</span><div class="snav-line"></div></div>
+</div>
+
+<!-- SCROLL INDICATOR -->
+<div class="scroll-indicator">
+  <span>Scroll Down</span>
+  <div class="scroll-line"></div>
+</div>
+
+<!-- ══════════════ HERO ══════════════ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-rocks" id="rocksContainer"></div>
+
+  <div class="hero-left">
+    <div class="hero-eyebrow">Galaxy S23 Ultra</div>
+    <h1 class="hero-h1">Epic. In<br>every way.</h1>
+    <p class="hero-p">The new Galaxy S23 Ultra redefines what a smartphone can do. Powerful. Reliable. Epic.</p>
+    <div class="hero-ctas">
+      <button class="btn-explore">Explore More</button>
+      <button class="btn-watch">
+        <div class="watch-icon">▶</div>
+        Watch Video
+      </button>
+    </div>
+    <div class="hero-social">
+      <div class="user-avatars">
+        <div class="avatar">👤</div>
+        <div class="avatar" style="background:linear-gradient(135deg,#4a5a3a,#2a3a1a)">👤</div>
+        <div class="avatar" style="background:linear-gradient(135deg,#6a7a5a,#4a5a3a)">👤</div>
+      </div>
+      <span>Join 10M+ happy users</span>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <canvas id="phone-canvas"></canvas>
+    <div class="view-360" id="btn360">
+      <div class="view-360-icon"></div>
+      <span>360° View</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ DESIGN ══════════════ -->
+<section id="design">
+  <div class="s-inner">
+    <div class="design-layout">
+      <div class="design-text">
+        <div class="s-label rv">Design</div>
+        <h2 class="s-h2 rv">Designed with<br>purpose</h2>
+        <p class="s-p rv">A camera that works as hard as you do. Sleek, strong, and sustainable.</p>
+        <a href="#" class="learn-more rv">Learn More <div class="lm-icon">→</div></a>
+      </div>
+      <div class="design-phone">
+        <canvas id="design-canvas"></canvas>
+      </div>
+      <div class="design-nav">
+        <div class="dnav-item active"><span class="dnav-num">01.</span><span>Design</span><div class="dnav-line"></div></div>
+        <div class="dnav-item"><span class="dnav-num">02.</span><span>Camera</span><div class="dnav-line"></div></div>
+        <div class="dnav-item"><span class="dnav-num">03.</span><span>Performance</span><div class="dnav-line"></div></div>
+        <div class="dnav-item"><span class="dnav-num">04.</span><span>S Pen</span><div class="dnav-line"></div></div>
+        <div class="dnav-item"><span class="dnav-num">05.</span><span>Battery</span><div class="dnav-line"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ CAMERA ══════════════ -->
+<section id="camera-sec">
+  <div class="s-inner">
+    <div class="camera-layout">
+      <div>
+        <div class="s-label rv">Camera</div>
+        <h2 class="s-h2 rv">200MP. Capture<br>every detail</h2>
+        <p class="s-p rv">The most advanced camera on a Galaxy smartphone. Nightography, AI enhancements, and pro-level control.</p>
+        <a href="#" class="learn-more rv">Learn More <div class="lm-icon">→</div></a>
+        <div class="camera-specs" style="margin-top:60px">
+          <div class="spec-item">
+            <div class="spec-big">200<span style="font-size:.5em;opacity:.7">MP</span></div>
+            <div class="spec-sub">Main Wide Camera · f/1.7 · OIS</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-big">10×</div>
+            <div class="spec-sub">Optical Zoom · Space Zoom 100×</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-big">8K</div>
+            <div class="spec-sub">Video · 30fps · Expert RAW</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="camera-screen rv">
+          <div class="cam-ui">
+            <div class="cam-top">
+              <div class="cam-icon">⚙</div>
+              <div class="cam-right-icons">
+                <div class="cam-icon">↺</div>
+                <div class="cam-icon">❮</div>
+              </div>
+            </div>
+            <div style="position:relative;height:320px">
+              <div class="cam-preview">
+                <div class="cam-mountains"></div>
+              </div>
+              <div class="cam-stars" id="camStars"></div>
+              <div class="cam-zoom-tabs">
+                <div class="zoom-tab active">12M</div>
+                <div class="zoom-tab">4:3</div>
+                <div class="zoom-tab" style="font-size:.65rem;color:var(--accent2)">((•))</div>
+              </div>
+            </div>
+            <div class="cam-bottom">
+              <div class="cam-gallery" style="background:linear-gradient(135deg,#1a2040,#0d1525);border-radius:6px;overflow:hidden;font-size:1.2rem">🌄</div>
+              <div class="cam-shutter"></div>
+              <div class="cam-flip">↺</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ PERFORMANCE ══════════════ -->
+<section id="perf">
+  <div class="s-inner">
+    <div class="s-label rv">Performance</div>
+    <h2 class="s-h2 rv">Power without<br>compromise</h2>
+    <p class="s-p rv">Snapdragon 8 Gen 2 for Galaxy. Engineered exclusively for the S23 series.</p>
+    <div class="perf-grid">
+      <div class="perf-card rv">
+        <div class="pc-num">8 Gen 2</div>
+        <div class="pc-name">Snapdragon Processor</div>
+        <p class="pc-desc">40% faster CPU. 49% faster GPU. The most powerful chip ever built for Galaxy.</p>
+        <div class="pc-bar"><div class="pc-fill" data-w="95"></div></div>
+      </div>
+      <div class="perf-card rv">
+        <div class="pc-num">12GB</div>
+        <div class="pc-name">LPDDR5X RAM</div>
+        <p class="pc-desc">Zero lag multitasking. Run the most demanding games and apps without breaking a sweat.</p>
+        <div class="pc-bar"><div class="pc-fill" data-w="88"></div></div>
+      </div>
+      <div class="perf-card rv">
+        <div class="pc-num">1TB</div>
+        <div class="pc-name">UFS 4.0 Storage</div>
+        <p class="pc-desc">Store your entire creative universe. UFS 4.0 delivers speeds rivaling professional SSDs.</p>
+        <div class="pc-bar"><div class="pc-fill" data-w="92"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ S PEN ══════════════ -->
+<section id="spen">
+  <div class="s-inner">
+    <div class="spen-layout">
+      <div>
+        <div class="s-label rv">S Pen</div>
+        <h2 class="s-h2 rv">Think.<br>Write.<br>Create.</h2>
+        <p class="s-p rv">2.8ms ultra-low latency. 4096 pressure levels. It's not a stylus — it's a creative studio in your pocket.</p>
+        <a href="#" class="learn-more rv">Learn More <div class="lm-icon">→</div></a>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:48px">
+          <div class="rv" style="padding:24px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07)">
+            <div style="font-family:var(--font);font-size:1.8rem;font-weight:800;margin-bottom:6px">2.8<span style="font-size:.55em">ms</span></div>
+            <div style="font-family:var(--body);font-size:.72rem;color:var(--text3);letter-spacing:.06em;text-transform:uppercase">Latency</div>
+          </div>
+          <div class="rv" style="padding:24px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07)">
+            <div style="font-family:var(--font);font-size:1.8rem;font-weight:800;margin-bottom:6px">4096</div>
+            <div style="font-family:var(--body);font-size:.72rem;color:var(--text3);letter-spacing:.06em;text-transform:uppercase">Pressure Levels</div>
+          </div>
+        </div>
+      </div>
+      <div class="spen-visual rv">
+        <canvas id="spen-canvas"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ BATTERY ══════════════ -->
+<section id="batt">
+  <div class="s-inner">
+    <div class="batt-layout">
+      <div>
+        <div class="s-label rv">Battery</div>
+        <h2 class="s-h2 rv">All day.<br>Every day.</h2>
+        <p class="s-p rv">5000mAh adaptive battery learns your routine. 45W Super Fast Charging. Charge from 0 to full in just 70 minutes.</p>
+        <a href="#" class="learn-more rv">Learn More <div class="lm-icon">→</div></a>
+      </div>
+      <div class="batt-vis rv">
+        <div class="batt-ring">
+          <svg viewBox="0 0 280 280">
+            <circle class="batt-ring-track" cx="140" cy="140" r="130"/>
+            <circle class="batt-ring-fill" id="battFill" cx="140" cy="140" r="130"/>
+          </svg>
+          <div style="text-align:center">
+            <div class="batt-pct" id="battPct">0%</div>
+            <div class="batt-label">Capacity</div>
+          </div>
+        </div>
+        <div class="batt-stats">
+          <div class="batt-stat">
+            <div class="batt-stat-num">5000<span style="font-size:.5em">mAh</span></div>
+            <div class="batt-stat-label">Battery Size</div>
+          </div>
+          <div class="batt-stat">
+            <div class="batt-stat-num">45<span style="font-size:.5em">W</span></div>
+            <div class="batt-stat-label">Fast Charge</div>
+          </div>
+          <div class="batt-stat">
+            <div class="batt-stat-num">15<span style="font-size:.5em">W</span></div>
+            <div class="batt-stat-label">Wireless</div>
+          </div>
+          <div class="batt-stat">
+            <div class="batt-stat-num">4.5<span style="font-size:.5em">W</span></div>
+            <div class="batt-stat-label">Reverse Charge</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">SAMSUNG</div>
+  <div class="footer-copy">© 2023 Samsung Electronics Co., Ltd. Galaxy S23 Ultra.</div>
+</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+// ── CURSOR ──
+const cur = document.getElementById('cur');
+const curo = document.getElementById('cur-o');
+let mx=0,my=0,ox=0,oy=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function animCursor(){ox+=(mx-ox)*.1;oy+=(my-oy)*.1;curo.style.left=ox+'px';curo.style.top=oy+'px';requestAnimationFrame(animCursor)})();
+document.querySelectorAll('button,a,.color-card,.perf-card,.dnav-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.transform='translate(-50%,-50%) scale(2)';curo.style.width='60px';curo.style.height='60px'});
+  el.addEventListener('mouseleave',()=>{cur.style.transform='translate(-50%,-50%) scale(1)';curo.style.width='36px';curo.style.height='36px'});
+});
+
+// ── FLOATING ROCKS ──
+const rocksC = document.getElementById('rocksContainer');
+const rockSizes = [[60,40],[40,55],[80,50],[35,45],[55,35],[70,45],[45,60],[50,40],[65,35]];
+const rockPositions = [[75,8],[85,60],[90,25],[70,70],[60,15],[80,85],[68,45],[92,50],[55,75]];
+rockSizes.forEach((s,i)=>{
+  const r=document.createElement('div');
+  r.className='rock';
+  r.style.cssText=`width:${s[0]}px;height:${s[1]}px;left:${rockPositions[i][0]}%;top:${rockPositions[i][1]}%;
+    transform:rotate(${Math.random()*60-30}deg);animation:rockFloat${i} ${4+i}s ease-in-out infinite;
+    animation-delay:${i*0.5}s`;
+  rocksC.appendChild(r);
+  const kf=document.createElement('style');
+  kf.textContent=`@keyframes rockFloat${i}{0%,100%{transform:rotate(${Math.random()*40-20}deg) translateY(0)}
+    50%{transform:rotate(${Math.random()*40-20}deg) translateY(${-8-i*2}px)}}`;
+  document.head.appendChild(kf);
+});
+
+// ── HERO PHONE 3D ──
+(function(){
+  const canvas = document.getElementById('phone-canvas');
+  const ctx = canvas.getContext('2d');
+  let W,H;
+  function resize(){
+    W=canvas.width=canvas.offsetWidth||window.innerWidth/2;
+    H=canvas.height=canvas.offsetHeight||window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize',resize);
+
+  let rotY=0,rotX=0,tY=0,tX=0,autoRot=0;
+  document.addEventListener('mousemove',e=>{
+    tY=(e.clientX/window.innerWidth-.5)*.3;
+    tX=(e.clientY/window.innerHeight-.5)*-.12;
+  });
+
+  function drawPhoneBody(ctx,cx,cy,pw,ph,cr,rotY,rotX,showFront){
+    const skX=rotY*pw*.3, skY=rotX*ph*.1;
+    ctx.save();
+    ctx.translate(cx+skX*.3,cy+skY*.3);
+
+    // AMBIENT GLOW
+    const ag=ctx.createRadialGradient(0,0,ph*.1,0,0,ph*.85);
+    ag.addColorStop(0,'rgba(150,180,80,0.1)');
+    ag.addColorStop(.4,'rgba(100,130,60,0.05)');
+    ag.addColorStop(1,'transparent');
+    ctx.fillStyle=ag;
+    ctx.beginPath();ctx.arc(0,0,ph,0,Math.PI*2);ctx.fill();
+
+    // GLOW HALO (like the reference image ring)
+    ctx.beginPath();
+    ctx.arc(pw*.2,0,ph*.42,0,Math.PI*2);
+    const halo=ctx.createRadialGradient(pw*.2,0,ph*.3,pw*.2,0,ph*.5);
+    halo.addColorStop(0,'transparent');
+    halo.addColorStop(.7,'rgba(160,190,80,0.08)');
+    halo.addColorStop(.9,'rgba(160,190,80,0.12)');
+    halo.addColorStop(1,'transparent');
+    ctx.fillStyle=halo;
+    ctx.fill();
+
+    // DROP SHADOW
+    ctx.shadowColor='rgba(0,0,0,0.7)';
+    ctx.shadowBlur=60;ctx.shadowOffsetX=20;ctx.shadowOffsetY=40;
+
+    const x=-pw/2,y=-ph/2;
+
+    // BODY
+    const bodyG=ctx.createLinearGradient(x+skX*.1,y,x+pw+skX*.1,y+ph);
+    bodyG.addColorStop(0,'#2a2e22');
+    bodyG.addColorStop(.15,'#3a3e30');
+    bodyG.addColorStop(.5,'#1e2218');
+    bodyG.addColorStop(.85,'#151910');
+    bodyG.addColorStop(1,'#0e1208');
+    ctx.fillStyle=bodyG;
+    rr(ctx,x,y,pw,ph,cr);ctx.fill();
+    ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
+
+    // FRAME EDGE
+    ctx.strokeStyle='rgba(255,255,255,0.12)';ctx.lineWidth=1.5;ctx.stroke();
+
+    // LEFT EDGE HIGHLIGHT
+    const eh=ctx.createLinearGradient(x,0,x+pw*.12,0);
+    eh.addColorStop(0,'rgba(255,255,255,0.12)');
+    eh.addColorStop(1,'transparent');
+    ctx.fillStyle=eh;
+    rr(ctx,x,y,pw,ph,cr);ctx.fill();
+
+    // TOP SHINE
+    const ts=ctx.createLinearGradient(0,y,0,y+ph*.3);
+    ts.addColorStop(0,'rgba(255,255,255,0.06)');
+    ts.addColorStop(1,'transparent');
+    ctx.fillStyle=ts;
+    rr(ctx,x,y,pw,ph*.3,cr);ctx.fill();
+
+    // SCREEN
+    const sp=6,sx=x+sp,sy=y+sp*2.5,sw=pw-sp*2,sh=ph-sp*4;
+    const scrG=ctx.createLinearGradient(sx,sy,sx+sw,sy+sh);
+    scrG.addColorStop(0,'#0c0f0a');
+    scrG.addColorStop(.5,'#070908');
+    scrG.addColorStop(1,'#030404');
+    ctx.fillStyle=scrG;rr(ctx,sx,sy,sw,sh,cr-3);ctx.fill();
+
+    // SCREEN CONTENT
+    ctx.save();
+    rr(ctx,sx,sy,sw,sh,cr-3);ctx.clip();
+
+    // wallpaper
+    const wp=ctx.createRadialGradient(sx+sw*.4,sy+sh*.35,0,sx+sw*.5,sy+sh*.5,sh*.7);
+    wp.addColorStop(0,'rgba(80,120,40,0.35)');
+    wp.addColorStop(.4,'rgba(40,70,20,0.15)');
+    wp.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=wp;ctx.fillRect(sx,sy,sw,sh);
+
+    // time text
+    ctx.fillStyle='rgba(255,255,255,0.85)';
+    ctx.font=`bold ${sw*.13}px Syne,sans-serif`;
+    ctx.textAlign='center';
+    ctx.fillText('9:41',sx+sw*.5,sy+sh*.22);
+
+    ctx.font=`${sw*.065}px DM Sans,sans-serif`;
+    ctx.fillStyle='rgba(255,255,255,0.45)';
+    ctx.fillText('Monday, January 23',sx+sw*.5,sy+sh*.31);
+
+    // lock icon
+    ctx.fillStyle='rgba(255,255,255,0.5)';
+    ctx.font=`${sw*.1}px sans-serif`;
+    ctx.fillText('🔒',sx+sw*.5,sy+sh*.56);
+
+    // punch hole
+    ctx.fillStyle='#000';
+    ctx.beginPath();ctx.arc(sx+sw*.5,sy+sh*.05,sw*.04,0,Math.PI*2);ctx.fill();
+
+    // screen reflection
+    const sr=ctx.createLinearGradient(sx,sy,sx+sw,sy+sh*.5);
+    sr.addColorStop(0,'rgba(255,255,255,0.04)');
+    sr.addColorStop(.5,'transparent');
+    ctx.fillStyle=sr;ctx.fillRect(sx,sy,sw,sh);
+    ctx.restore();
+
+    // CAMERA MODULE (top-right on body, shown as side)
+    const cmx=x+pw-2,cmy=y+ph*.05;
+    const cmw=pw*.52,cmh=ph*.32,cmr=10;
+    // bump
+    const cbg=ctx.createLinearGradient(cmx-cmw,cmy,cmx,cmy+cmh);
+    cbg.addColorStop(0,'rgba(15,18,12,0.95)');
+    cbg.addColorStop(1,'rgba(8,10,6,0.95)');
+    ctx.fillStyle=cbg;
+    rr(ctx,cmx-cmw,cmy,cmw,cmh,cmr);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=1;ctx.stroke();
+
+    // Lenses (4 - like S23 Ultra reference)
+    const lenses=[
+      {x:cmx-cmw*.78,y:cmy+cmh*.22,r:cmh*.13},
+      {x:cmx-cmw*.42,y:cmy+cmh*.22,r:cmh*.13},
+      {x:cmx-cmw*.78,y:cmy+cmh*.65,r:cmh*.12},
+      {x:cmx-cmw*.42,y:cmy+cmh*.65,r:cmh*.1},
+    ];
+    lenses.forEach((l,i)=>{
+      // outer metal ring
+      ctx.beginPath();ctx.arc(l.x,l.y,l.r+l.r*.3,0,Math.PI*2);
+      const mr=ctx.createRadialGradient(l.x-l.r*.2,l.y-l.r*.2,0,l.x,l.y,l.r+l.r*.3);
+      mr.addColorStop(0,'rgba(60,65,50,0.9)');
+      mr.addColorStop(1,'rgba(20,22,16,0.9)');
+      ctx.fillStyle=mr;ctx.fill();
+
+      // lens glass
+      ctx.beginPath();ctx.arc(l.x,l.y,l.r,0,Math.PI*2);
+      const lg=ctx.createRadialGradient(l.x-l.r*.3,l.y-l.r*.3,0,l.x,l.y,l.r);
+      lg.addColorStop(0,'rgba(25,35,20,1)');
+      lg.addColorStop(.6,'rgba(8,12,6,1)');
+      lg.addColorStop(1,'rgba(0,0,0,1)');
+      ctx.fillStyle=lg;ctx.fill();
+
+      // lens highlight
+      ctx.beginPath();ctx.arc(l.x-l.r*.28,l.y-l.r*.28,l.r*.22,0,Math.PI*2);
+      ctx.fillStyle='rgba(140,180,80,0.18)';ctx.fill();
+
+      // center dot
+      ctx.beginPath();ctx.arc(l.x,l.y,l.r*.12,0,Math.PI*2);
+      ctx.fillStyle='rgba(80,100,60,0.4)';ctx.fill();
+    });
+
+    // laser/flash dot
+    ctx.beginPath();ctx.arc(cmx-cmw*.2,cmy+cmh*.65,cmh*.055,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,180,0,0.5)';ctx.fill();
+    ctx.beginPath();ctx.arc(cmx-cmw*.2,cmy+cmh*.65,cmh*.03,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,220,80,0.8)';ctx.fill();
+
+    // S PEN slot
+    ctx.fillStyle='rgba(150,170,100,0.25)';
+    rr(ctx,x+pw*.08,y+ph*.965,pw*.84,ph*.015,2);ctx.fill();
+
+    // BODY TEXTURE lines (subtle)
+    for(let i=0;i<4;i++){
+      ctx.strokeStyle=`rgba(255,255,255,${0.015-i*0.003})`;
+      ctx.lineWidth=.5;
+      ctx.beginPath();
+      ctx.moveTo(x+pw*.15+i*pw*.05,y);
+      ctx.lineTo(x+pw*.05+i*pw*.05,y+ph);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function rr(ctx,x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+    ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+    ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+    ctx.closePath();
+  }
+
+  autoRot=0;
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    rotY+=(tY-rotY)*.055;
+    rotX+=(tX-rotX)*.055;
+    autoRot+=0.003;
+
+    const scale=Math.min(W,H)*0.00065;
+    const pw=160*scale, ph=340*scale, cr=22*scale;
+    const cx=W*.5+Math.sin(autoRot)*8, cy=H*.5-10+Math.sin(autoRot*.7)*5;
+
+    // subtle tilt with auto rotation
+    const finalRotY = rotY + Math.sin(autoRot)*.05;
+    drawPhoneBody(ctx,cx,cy,pw,ph,cr,finalRotY,rotX,true);
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── DESIGN CANVAS (horizontal phone view) ──
+(function(){
+  const canvas = document.getElementById('design-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W,H;
+  function resize(){
+    W=canvas.width=canvas.offsetWidth||600;
+    H=canvas.height=canvas.offsetHeight||520;
+  }
+  resize();
+  window.addEventListener('resize',resize);
+
+  let rot=0, mx=.5;
+  canvas.parentElement.addEventListener('mousemove',e=>{
+    const r=canvas.parentElement.getBoundingClientRect();
+    mx=(e.clientX-r.left)/r.width-.5;
+  });
+
+  function rr(ctx,x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+    ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+    ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    rot+=.004;
+    const skX=mx*30;
+
+    // Draw horizontal phone (camera side visible - like design section in screenshot)
+    const cx=W*.5,cy=H*.5;
+    const ph=W*.32+skX*.1, pw=H*.72;
+    const cr=12;
+    const x=cx-ph/2,y=cy-pw/2;
+
+    // glow
+    const g=ctx.createRadialGradient(cx,cy,pw*.1,cx,cy,pw*.7);
+    g.addColorStop(0,'rgba(150,180,80,0.08)');
+    g.addColorStop(1,'transparent');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,pw*.8,0,Math.PI*2);ctx.fill();
+
+    ctx.shadowColor='rgba(0,0,0,0.8)';ctx.shadowBlur=50;ctx.shadowOffsetX=0;ctx.shadowOffsetY=30;
+
+    // phone body (horizontal, camera up)
+    const bg=ctx.createLinearGradient(x,y,x+ph,y+pw);
+    bg.addColorStop(0,'#2c3024');
+    bg.addColorStop(.3,'#1e2218');
+    bg.addColorStop(.7,'#181c12');
+    bg.addColorStop(1,'#0e110a');
+    ctx.fillStyle=bg;
+    rr(ctx,x,y,ph,pw,cr);ctx.fill();
+    ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+
+    ctx.strokeStyle='rgba(255,255,255,0.1)';ctx.lineWidth=1.5;ctx.stroke();
+
+    // Camera lenses strip (horizontal)
+    const cmx=x+ph*.04,cmy=y+pw*.1;
+    const cmh=ph*.85,cmw=pw*.28;
+    const cbg=ctx.createLinearGradient(cmx,cmy,cmx+cmh,cmy);
+    cbg.addColorStop(0,'rgba(10,12,8,.9)');
+    cbg.addColorStop(1,'rgba(5,7,4,.9)');
+    ctx.fillStyle=cbg;
+    rr(ctx,cmx,cmy,cmh,cmw,8);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,0.05)';ctx.lineWidth=1;ctx.stroke();
+
+    // lenses in row
+    const lensData=[
+      {cx:cmx+cmh*.15,cy:cmy+cmw*.45,r:cmw*.28},
+      {cx:cmx+cmh*.35,cy:cmy+cmw*.45,r:cmw*.28},
+      {cx:cmx+cmh*.55,cy:cmy+cmw*.45,r:cmw*.25},
+      {cx:cmx+cmh*.73,cy:cmy+cmw*.45,r:cmw*.2},
+    ];
+    lensData.forEach(l=>{
+      // ring
+      ctx.beginPath();ctx.arc(l.cx,l.cy,l.r+l.r*.25,0,Math.PI*2);
+      const rg=ctx.createRadialGradient(l.cx-l.r*.2,l.cy-l.r*.2,0,l.cx,l.cy,l.r+l.r*.3);
+      rg.addColorStop(0,'rgba(55,60,44,0.9)');rg.addColorStop(1,'rgba(18,20,14,.9)');
+      ctx.fillStyle=rg;ctx.fill();
+      // glass
+      ctx.beginPath();ctx.arc(l.cx,l.cy,l.r,0,Math.PI*2);
+      const lg=ctx.createRadialGradient(l.cx-l.r*.3,l.cy-l.r*.3,0,l.cx,l.cy,l.r);
+      lg.addColorStop(0,'rgba(30,40,20,1)');lg.addColorStop(1,'rgba(2,4,2,1)');
+      ctx.fillStyle=lg;ctx.fill();
+      // highlight
+      ctx.beginPath();ctx.arc(l.cx-l.r*.25,l.cy-l.r*.25,l.r*.2,0,Math.PI*2);
+      ctx.fillStyle='rgba(160,200,90,0.2)';ctx.fill();
+    });
+
+    // S PEN
+    const px2=x+ph*.08;
+    const spLen=pw*.88,spW=ph*.03;
+    ctx.fillStyle='rgba(20,24,16,0.95)';
+    rr(ctx,px2,y+pw*.95-spW/2,spLen,spW,spW/2);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,0.08)';ctx.lineWidth=.5;ctx.stroke();
+    // pen tip
+    const tipX=px2;
+    ctx.beginPath();ctx.moveTo(tipX,y+pw*.95-spW/2);ctx.lineTo(tipX-12,y+pw*.95);
+    ctx.lineTo(tipX,y+pw*.95+spW/2);ctx.closePath();
+    ctx.fillStyle='rgba(15,18,12,0.95)';ctx.fill();
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── S PEN CANVAS ──
+(function(){
+  const canvas = document.getElementById('spen-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W,H;
+  function resize(){
+    W=canvas.width=canvas.offsetWidth||560;
+    H=canvas.height=canvas.offsetHeight||480;
+  }
+  resize();
+  window.addEventListener('resize',resize);
+
+  let t=0,lines=[];
+  for(let i=0;i<5;i++){
+    lines.push({y:H*.3+i*H*.1,progress:0,delay:i*40,opacity:0});
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    t++;
+    const cx=W*.5,cy=H*.5;
+
+    // Pen body
+    const penW=18,penH=H*.65;
+    const px=cx-penW/2-30,py=cy-penH/2;
+
+    // glow
+    const g=ctx.createRadialGradient(cx-20,cy,20,cx-20,cy,200);
+    g.addColorStop(0,'rgba(150,180,80,0.08)');
+    g.addColorStop(1,'transparent');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx-20,cy,250,0,Math.PI*2);ctx.fill();
+
+    const float=Math.sin(t*.02)*12;
+    ctx.save();
+    ctx.translate(0,float);
+    ctx.shadowColor='rgba(0,0,0,0.6)';ctx.shadowBlur=30;ctx.shadowOffsetX=15;ctx.shadowOffsetY=15;
+
+    // pen body
+    const pbg=ctx.createLinearGradient(px,py,px+penW,py+penH);
+    pbg.addColorStop(0,'#2a2e22');
+    pbg.addColorStop(.2,'#1e2218');
+    pbg.addColorStop(.8,'#141812');
+    pbg.addColorStop(1,'#0a0c08');
+    ctx.fillStyle=pbg;
+    ctx.beginPath();
+    ctx.moveTo(px+penW/2,py);
+    ctx.lineTo(px+penW,py+8);
+    ctx.lineTo(px+penW,py+penH-20);
+    ctx.lineTo(px+penW/2,py+penH);
+    ctx.lineTo(px,py+penH-20);
+    ctx.lineTo(px,py+8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
+
+    // highlight
+    ctx.strokeStyle='rgba(255,255,255,0.1)';ctx.lineWidth=1;ctx.stroke();
+    const ph2=ctx.createLinearGradient(px,0,px+4,0);
+    ph2.addColorStop(0,'rgba(255,255,255,0.12)');ph2.addColorStop(1,'transparent');
+    ctx.fillStyle=ph2;ctx.fill();
+
+    // button
+    ctx.fillStyle='rgba(30,34,24,0.9)';
+    ctx.beginPath();
+    ctx.rect(px-1,py+penH*.3,penW+2,penH*.08);
+    ctx.fill();
+
+    // tip glow
+    const tipG=ctx.createRadialGradient(px+penW/2,py+penH,0,px+penW/2,py+penH,30);
+    tipG.addColorStop(0,'rgba(160,190,80,0.3)');
+    tipG.addColorStop(1,'transparent');
+    ctx.fillStyle=tipG;
+    ctx.beginPath();ctx.arc(px+penW/2,py+penH,30,0,Math.PI*2);ctx.fill();
+
+    ctx.restore();
+
+    // Writing lines
+    const lineStartX=cx+20, lineEndX=W*.88;
+    lines.forEach((line,i)=>{
+      if(t>line.delay){
+        line.progress=Math.min(1,(t-line.delay)/80);
+        line.opacity=Math.sin(line.progress*Math.PI);
+      }
+      if(line.progress>=1&&t>line.delay+100){
+        line.progress=0;line.delay=t+i*15+Math.random()*20;
+      }
+      const lw=((lineEndX-lineStartX)*.6+i*20)*line.progress;
+      const alpha=line.opacity*.6;
+      const lg=ctx.createLinearGradient(lineStartX,0,lineStartX+lw,0);
+      lg.addColorStop(0,'rgba(160,190,80,0)');
+      lg.addColorStop(.1,`rgba(160,190,80,${alpha})`);
+      lg.addColorStop(.9,`rgba(200,220,120,${alpha*.7})`);
+      lg.addColorStop(1,'rgba(200,220,120,0)');
+      ctx.strokeStyle=lg;ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(lineStartX,line.y+float);
+      ctx.lineTo(lineStartX+lw,line.y+float);
+      ctx.stroke();
+    });
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── CAM STARS ──
+const starC=document.getElementById('camStars');
+if(starC){
+  const sCtx=document.createElement('canvas');
+  sCtx.style.cssText='position:absolute;inset:0;width:100%;height:100%';
+  starC.appendChild(sCtx);
+  const sc=sCtx.getContext('2d');
+  sCtx.width=400;sCtx.height=150;
+  for(let i=0;i<60;i++){
+    sc.beginPath();
+    sc.arc(Math.random()*400,Math.random()*150,.8+Math.random()*1.2,0,Math.PI*2);
+    sc.fillStyle=`rgba(255,255,255,${.2+Math.random()*.6})`;
+    sc.fill();
+  }
+}
+
+// ── GSAP SCROLL REVEALS ──
+gsap.utils.toArray('.rv').forEach(el=>{
+  gsap.fromTo(el,{opacity:0,y:el.classList.contains('spec-item')?0:30,x:el.classList.contains('spec-item')?-20:0},
+  {opacity:1,y:0,x:0,duration:.8,ease:'power3.out',
+    scrollTrigger:{trigger:el,start:'top 88%',once:true}});
+});
+
+// Perf bars
+gsap.utils.toArray('.pc-fill').forEach(bar=>{
+  ScrollTrigger.create({trigger:bar,start:'top 80%',once:true,
+    onEnter:()=>gsap.to(bar,{width:bar.dataset.w+'%',duration:1.5,ease:'power2.out'})});
+});
+
+// Battery
+ScrollTrigger.create({trigger:'#batt',start:'top 60%',once:true,
+  onEnter:()=>{
+    let n=0;
+    const t=82,fill=document.getElementById('battFill'),pct=document.getElementById('battPct');
+    const circ=2*Math.PI*130;
+    const iv=setInterval(()=>{
+      n+=1;if(n>=t){n=t;clearInterval(iv);}
+      pct.textContent=n+'%';
+      fill.style.strokeDashoffset=circ-(circ*n/100);
+    },20);
+  }
+});
+
+// Section nav show
+ScrollTrigger.create({trigger:'#design',start:'top 80%',
+  onEnter:()=>document.getElementById('secNav').classList.add('visible'),
+  onLeaveBack:()=>document.getElementById('secNav').classList.remove('visible')
+});
+
+// Section nav active state
+['design','camera-sec','perf','spen','batt'].forEach(id=>{
+  ScrollTrigger.create({
+    trigger:'#'+id,start:'top 50%',end:'bottom 50%',
+    onEnter:()=>updateSecNav(id),onEnterBack:()=>updateSecNav(id)
+  });
+});
+function updateSecNav(id){
+  document.querySelectorAll('.snav-item').forEach(el=>{
+    el.classList.toggle('active',el.dataset.sec===id);
+  });
+}
+
+// Nav active links
+window.addEventListener('scroll',()=>{
+  const y=window.scrollY;
+  document.querySelectorAll('section[id]').forEach(s=>{
+    if(y>=s.offsetTop-200){
+      document.querySelectorAll('.nav-links a').forEach(a=>{
+        a.classList.toggle('active',a.getAttribute('href')==='#'+s.id);
+      });
+    }
+  });
+});
+
+// Hero reveal
+window.addEventListener('load',()=>{
+  const tl=gsap.timeline({delay:.3});
+  tl.to('.hero-eyebrow',{opacity:1,y:0,duration:.7,ease:'power3.out'})
+    .to('.hero-h1',{opacity:1,y:0,duration:.8,ease:'power3.out'},'-=.4')
+    .to('.hero-p',{opacity:1,y:0,duration:.7,ease:'power3.out'},'-=.5')
+    .to('.hero-ctas',{opacity:1,y:0,duration:.6,ease:'power3.out'},'-=.4')
+    .to('.hero-social',{opacity:1,duration:.5},'-=.3')
+    .to('#btn360',{opacity:1,duration:.6},'-=.4');
+});
+</script>
+</body>
+</html>
